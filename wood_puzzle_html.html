@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wood Block Puzzle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom, #78350f, #451a03);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+        }
+
+        .container {
+            max-width: 450px;
+            width: 100%;
+            padding: 16px;
+        }
+
+        /* Home Screen */
+        .home-screen {
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 40px;
+        }
+
+        .logo-title {
+            font-size: 56px;
+            font-weight: bold;
+            color: #fef3c7;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-family: serif;
+            margin-bottom: 8px;
+        }
+
+        .logo-subtitle {
+            font-size: 48px;
+            font-weight: bold;
+            color: #fcd34d;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-family: serif;
+        }
+
+        .decorative-blocks {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .decorative-block {
+            width: 48px;
+            height: 48px;
+            background: #d97706;
+            border: 2px solid #92400e;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .high-score-display {
+            background: #92400e;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 32px 0;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+        }
+
+        .high-score-label {
+            color: #fef3c7;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .high-score-value {
+            color: #fef9c3;
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .play-button {
+            width: 100%;
+            background: linear-gradient(to bottom, #f59e0b, #d97706);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            transition: all 0.2s;
+        }
+
+        .play-button:hover {
+            background: linear-gradient(to bottom, #fbbf24, #f59e0b);
+            transform: scale(1.05);
+        }
+
+        .play-button:active {
+            transform: scale(0.95);
+        }
+
+        .instructions {
+            background: rgba(146, 64, 14, 0.5);
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 32px;
+            text-align: left;
+        }
+
+        .instructions-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #fef9c3;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .instruction-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: #fef3c7;
+            font-size: 14px;
+        }
+
+        .instruction-icon {
+            font-size: 24px;
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: space-between;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #92400e;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .header-button {
+            background: #d97706;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #fef9c3;
+            font-size: 20px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-button:hover {
+            background: #f59e0b;
+        }
+
+        .score-display {
+            text-align: center;
+        }
+
+        .score-label {
+            color: #fcd34d;
+            font-size: 12px;
+        }
+
+        .score-value {
+            color: #fef9c3;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .best-score {
+            text-align: center;
+            color: #fcd34d;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .game-grid-container {
+            background: #92400e;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            margin: 0 auto 16px;
+            width: fit-content;
+        }
+
+        .game-grid-inner {
+            background: #78350f;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .grid-row {
+            display: flex;
+        }
+
+        .grid-cell {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #92400e;
+            margin: 1px;
+            transition: all 0.1s;
+        }
+
+        .grid-cell.empty {
+            background: #451a03;
+        }
+
+        .grid-cell.filled {
+            background: #d97706;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .grid-cell.hover {
+            background: #4ade80 !important;
+        }
+
+        .pieces-container {
+            background: #92400e;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .pieces-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .piece {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .piece:hover {
+            transform: scale(1.05);
+        }
+
+        .piece:active {
+            transform: scale(0.95);
+        }
+
+        .piece.used {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .piece-row {
+            display: flex;
+        }
+
+        .piece-cell {
+            width: 40px;
+            height: 40px;
+            margin: 1px;
+        }
+
+        .piece-cell.filled {
+            background: #d97706;
+            border: 2px solid #92400e;
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dragged-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.75;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            .grid-cell, .piece-cell {
+                width: 32px;
+                height: 32px;
+            }
+            .logo-title {
+                font-size: 48px;
+            }
+            .logo-subtitle {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="home-screen">
+            <div class="logo">
+                <div class="logo-title">WOOD</div>
+                <div class="logo-subtitle">PUZZLE</div>
+                <div class="decorative-blocks">
+                    <div class="decorative-block"></div>
+                    <div class="decorative-block"></div>
+                    <div class="decorative-block"></div>
+                </div>
+            </div>
+
+            <div id="highScoreDisplay" class="high-score-display hidden">
+                <div class="high-score-label">HIGH SCORE</div>
+                <div class="high-score-value" id="highScoreValue">0</div>
+            </div>
+
+            <button class="play-button" onclick="startGame()">PLAY</button>
+
+            <div class="instructions">
+                <div class="instructions-title">How to Play</div>
+                <div class="instruction-item">
+                    <div class="instruction-icon">🎯</div>
+                    <div>Drag wooden blocks onto the grid</div>
+                </div>
+                <div class="instruction-item">
+                    <div class="instruction-icon">✨</div>
+                    <div>Complete rows or columns to clear them</div>
+                </div>
+                <div class="instruction-item">
+                    <div class="instruction-icon">🏆</div>
+                    <div>Score points and beat your high score!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="game-screen">
+            <div>
+                <div class="game-header">
+                    <button class="header-button" onclick="goToHome()">🏠</button>
+                    <div class="score-display">
+                        <div class="score-label">SCORE</div>
+                        <div class="score-value" id="currentScore">0</div>
+                    </div>
+                    <button class="header-button" onclick="resetGame()">↻</button>
+                </div>
+
+                <div id="bestScore" class="best-score hidden">Best: <span id="bestScoreValue">0</span></div>
+
+                <div class="game-grid-container">
+                    <div class="game-grid-inner" id="gameGrid"></div>
+                </div>
+            </div>
+
+            <div class="pieces-container" id="piecesContainer"></div>
+        </div>
+
+        <div id="draggedPiece" class="dragged-piece hidden"></div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 8;
+        const PIECE_SHAPES = [
+            [[1]], [[1, 1]], [[1], [1]], [[1, 1], [1, 1]],
+            [[1, 1, 1]], [[1], [1], [1]], [[1, 1, 1, 1]], [[1], [1], [1], [1]],
+            [[1, 1], [1, 0]], [[1, 0], [1, 1]], [[1, 1, 1], [1, 0, 0]], [[1, 0, 0], [1, 1, 1]]
+        ];
+
+        let grid = [];
+        let score = 0;
+        let highScore = 0;
+        let pieces = [];
+        let draggedPiece = null;
+        let dragOffset = { x: 0, y: 0 };
+
+        // Initialize
+        function init() {
+            highScore = parseInt(localStorage.getItem('woodPuzzleHighScore') || '0');
+            if (highScore > 0) {
+                document.getElementById('highScoreDisplay').classList.remove('hidden');
+                document.getElementById('highScoreValue').textContent = highScore;
+            }
+        }
+
+        function startGame() {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            
+            grid = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(false));
+            score = 0;
+            updateScore();
+            
+            if (highScore > 0) {
+                document.getElementById('bestScore').classList.remove('hidden');
+                document.getElementById('bestScoreValue').textContent = highScore;
+            }
+            
+            createGrid();
+            generateNewPieces();
+        }
+
+        function goToHome() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('homeScreen').style.display = 'block';
+        }
+
+        function resetGame() {
+            grid = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(false));
+            score = 0;
+            updateScore();
+            renderGrid();
+            generateNewPieces();
+        }
+
+        function createGrid() {
+            const gridElement = document.getElementById('gameGrid');
+            gridElement.innerHTML = '';
+            
+            for (let r = 0; r < GRID_SIZE; r++) {
+                const row = document.createElement('div');
+                row.className = 'grid-row';
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell empty';
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    row.appendChild(cell);
+                }
+                gridElement.appendChild(row);
+            }
+        }
+
+        function renderGrid() {
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const cell = document.querySelector(`[data-row="${r}"][data-col="${c}"]`);
+                    cell.className = grid[r][c] ? 'grid-cell filled' : 'grid-cell empty';
+                }
+            }
+        }
+
+        function generateNewPieces() {
+            pieces = [];
+            for (let i = 0; i < 3; i++) {
+                const shape = PIECE_SHAPES[Math.floor(Math.random() * PIECE_SHAPES.length)];
+                pieces.push({ id: Date.now() + i, shape, used: false });
+            }
+            renderPieces();
+        }
+
+        function renderPieces() {
+            const container = document.getElementById('piecesContainer');
+            container.innerHTML = '<div class="pieces-row"></div>';
+            const row = container.querySelector('.pieces-row');
+            
+            pieces.forEach((piece, index) => {
+                const pieceDiv = document.createElement('div');
+                pieceDiv.className = piece.used ? 'piece used' : 'piece';
+                pieceDiv.dataset.index = index;
+                pieceDiv.innerHTML = renderPieceHTML(piece.shape);
+                
+                pieceDiv.addEventListener('touchstart', handleTouchStart, { passive: false });
+                pieceDiv.addEventListener('touchmove', handleTouchMove, { passive: false });
+                pieceDiv.addEventListener('touchend', handleTouchEnd, { passive: false });
+                
+                row.appendChild(pieceDiv);
+            });
+        }
+
+        function renderPieceHTML(shape) {
+            let html = '';
+            shape.forEach(row => {
+                html += '<div class="piece-row">';
+                row.forEach(cell => {
+                    html += `<div class="piece-cell ${cell ? 'filled' : ''}"></div>`;
+                });
+                html += '</div>';
+            });
+            return html;
+        }
+
+        function handleTouchStart(e) {
+            const index = parseInt(e.currentTarget.dataset.index);
+            if (pieces[index].used) return;
+            
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = e.currentTarget.getBoundingClientRect();
+            
+            draggedPiece = {
+                piece: pieces[index],
+                index: index,
+                offsetX: touch.clientX - rect.left - rect.width / 2,
+                offsetY: touch.clientY - rect.top - rect.height / 2
+            };
+            
+            const dragDiv = document.getElementById('draggedPiece');
+            dragDiv.innerHTML = renderPieceHTML(draggedPiece.piece.shape);
+            dragDiv.classList.remove('hidden');
+            updateDragPosition(touch.clientX, touch.clientY);
+        }
+
+        function handleTouchMove(e) {
+            if (!draggedPiece) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            updateDragPosition(touch.clientX, touch.clientY);
+            updateHoverPreview(touch.clientX, touch.clientY);
+        }
+
+        function handleTouchEnd(e) {
+            if (!draggedPiece) return;
+            
+            const touch = e.changedTouches[0];
+            const gridPos = getTouchGridPosition(touch.clientX, touch.clientY);
+            
+            if (gridPos && canPlacePiece(draggedPiece.piece.shape, gridPos.row, gridPos.col)) {
+                placePiece(draggedPiece.piece.shape, gridPos.row, gridPos.col);
+                pieces[draggedPiece.index].used = true;
+                score += 10;
+                updateScore();
+                renderPieces();
+                
+                if (pieces.every(p => p.used)) {
+                    setTimeout(generateNewPieces, 300);
+                }
+            }
+            
+            clearHoverPreview();
+            document.getElementById('draggedPiece').classList.add('hidden');
+            draggedPiece = null;
+        }
+
+        function updateDragPosition(x, y) {
+            const dragDiv = document.getElementById('draggedPiece');
+            dragDiv.style.left = (x - 40) + 'px';
+            dragDiv.style.top = (y - 40) + 'px';
+        }
+
+        function getTouchGridPosition(x, y) {
+            const gridElement = document.getElementById('gameGrid');
+            const rect = gridElement.getBoundingClientRect();
+            
+            const relativeX = x - rect.left;
+            const relativeY = y - rect.top;
+            
+            const cellWithMargin = 42;
+            const col = Math.floor(relativeX / cellWithMargin);
+            const row = Math.floor(relativeY / cellWithMargin);
+            
+            if (row >= 0 && row < GRID_SIZE && col >= 0 && col < GRID_SIZE) {
+                return { row, col };
+            }
+            return null;
+        }
+
+        function updateHoverPreview(x, y) {
+            clearHoverPreview();
+            const gridPos = getTouchGridPosition(x, y);
+            
+            if (gridPos && draggedPiece && canPlacePiece(draggedPiece.piece.shape, gridPos.row, gridPos.col)) {
+                const shape = draggedPiece.piece.shape;
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (shape[r][c]) {
+                            const cell = document.querySelector(`[data-row="${gridPos.row + r}"][data-col="${gridPos.col + c}"]`);
+                            if (cell) cell.classList.add('hover');
+                        }
+                    }
+                }
+            }
+        }
+
+        function clearHoverPreview() {
+            document.querySelectorAll('.grid-cell.hover').forEach(cell => {
+                cell.classList.remove('hover');
+            });
+        }
+
+        function canPlacePiece(shape, row, col) {
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        const gridRow = row + r;
+                        const gridCol = col + c;
+                        if (gridRow < 0 || gridRow >= GRID_SIZE || gridCol < 0 || gridCol >= GRID_SIZE) {
+                            return false;
+                        }
+                        if (grid[gridRow][gridCol]) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placePiece(shape, row, col) {
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        grid[row + r][col + c] = true;
+                    }
+                }
+            }
+            renderGrid();
+            checkAndClearLines();
+        }
+
+        function checkAndClearLines() {
+            let clearedCount = 0;
+            
+            for (let r = 0; r < GRID_SIZE; r++) {
+                if (grid[r].every(cell => cell)) {
+                    grid[r] = Array(GRID_SIZE).fill(false);
+                    clearedCount++;
+                }
+            }
+            
+            for (let c = 0; c < GRID_SIZE; c++) {
+                if (grid.every(row => row[c])) {
+                    for (let r = 0; r < GRID_SIZE; r++) {
+                        grid[r][c] = false;
+                    }
+                    clearedCount++;
+                }
+            }
+            
+            if (clearedCount > 0) {
+                score += clearedCount * 10;
+                updateScore();
+                renderGrid();
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('currentScore').textContent = score;
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('woodPuzzleHighScore', highScore);
+                document.getElementById('highScoreValue').textContent = highScore;
+                document.getElementById('bestScoreValue').textContent = highScore;
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
